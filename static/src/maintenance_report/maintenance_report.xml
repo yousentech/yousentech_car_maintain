@@ -134,11 +134,24 @@
         <div class="o_yt_mr_panel_head">
          <span class="o_yt_mr_panel_icon"><i class="fa fa-car"/></span>
          <div class="o_yt_mr_panel_title"><h2>السيارات</h2><p>حالة الصيانة الدورية لكل سيارة</p></div>
-         <span class="o_yt_mr_count" t-esc="d.vehicles.length"/>
+         <span class="o_yt_mr_count"><t t-esc="filteredVehicles.length"/> / <t t-esc="d.vehicles.length"/></span>
         </div>
-        <div t-if="!d.vehicles.length" class="o_yt_mr_empty">لا توجد سيارات مرتبطة بالعميل.</div>
-        <div class="o_yt_mr_vehicles">
-         <article t-foreach="d.vehicles" t-as="c" t-key="c.id" class="o_yt_mr_vehicle">
+        <div class="o_yt_mr_toolbar">
+         <div class="o_yt_mr_chips" role="group" aria-label="فلترة السيارات">
+          <button t-foreach="vehicleFilters" t-as="f" t-key="f.key" type="button" t-att-aria-pressed="state.vehicleFilter === f.key ? 'true' : 'false'" t-attf-class="o_yt_mr_chip #{state.vehicleFilter === f.key ? 'active' : ''}" t-on-click="() => this.setVehicleFilter(f.key)"><t t-esc="f.label"/> <span t-esc="f.count"/></button>
+         </div>
+         <div class="o_yt_mr_toolbar_side">
+          <label class="o_yt_mr_search"><i class="fa fa-search"/><span class="visually-hidden">بحث</span><input type="search" placeholder="بحث باللوحة أو الموديل أو الشاصي" t-att-value="state.query" t-on-input="onSearch"/></label>
+          <div class="o_yt_mr_seg" role="group" aria-label="طريقة العرض">
+           <button type="button" t-attf-class="#{state.view === 'cards' ? 'active' : ''}" t-on-click="() => this.setView('cards')" aria-label="بطاقات" title="بطاقات"><i class="fa fa-th-large"/></button>
+           <button type="button" t-attf-class="#{state.view === 'table' ? 'active' : ''}" t-on-click="() => this.setView('table')" aria-label="جدول" title="جدول"><i class="fa fa-list"/></button>
+          </div>
+         </div>
+        </div>
+        <t t-set="vlist" t-value="filteredVehicles"/>
+        <div t-if="!vlist.length" class="o_yt_mr_empty">لا توجد سيارات مطابقة.</div>
+        <div t-if="state.view === 'cards' and vlist.length" class="o_yt_mr_vehicles">
+         <article t-foreach="vlist" t-as="c" t-key="c.id" t-attf-class="o_yt_mr_vehicle att-#{c.attention}">
           <div class="o_yt_mr_vehicle_head">
            <div class="o_yt_mr_panel_title"><h3 t-esc="c.title"/><p><t t-esc="c.odo"/><t t-if="c.last_visit"> · آخر زيارة <t t-esc="c.last_visit"/></t></p></div>
            <span class="o_yt_mr_plate" dir="ltr" t-esc="c.plate"/>
@@ -147,12 +160,30 @@
            <t t-foreach="c.tracks" t-as="t" t-key="t.key">
             <li t-if="!t.is_oil or t.status !== 'na'"><span t-esc="t.name"/><t t-call="yousentech_car_maintain.MrBadge"><t t-set="cls" t-value="t.cls"/><t t-set="label" t-value="t.label"/></t></li>
            </t>
+           <li t-if="c.open_orders"><span>أمر عمل مفتوح</span><a href="#" class="o_yt_mr_badge b-old" t-on-click.prevent="() => this.openOrder(c.open_order_id)"><i/><t t-esc="c.open_orders"/> غير مكتمل</a></li>
           </ul>
           <div class="o_yt_mr_vehicle_foot">
            <span class="o_yt_mr_muted"><t t-esc="c.visits"/> زيارة · <t t-esc="c.orders"/> أمر مكتمل</span>
            <button class="o_yt_mr_btn" t-on-click="() => this.openVehicle(c.id)">سجل السيارة <i class="fa fa-angle-left"/></button>
           </div>
          </article>
+        </div>
+        <div t-if="state.view === 'table' and vlist.length" class="o_yt_mr_table_wrap">
+         <table class="o_yt_mr_table">
+          <thead><tr><th>اللوحة</th><th>السيارة</th><th>الصيانة الدورية</th><th>آخر ممشى</th><th>آخر زيارة</th><th>زيارات</th><th>مكتملة</th><th>غير مكتملة</th><th/></tr></thead>
+          <tbody>
+           <tr t-foreach="vlist" t-as="c" t-key="c.id">
+            <td><span class="o_yt_mr_plate o_yt_mr_plate_sm" dir="ltr" t-esc="c.plate"/></td>
+            <td class="o_yt_mr_strong" t-esc="c.title"/>
+            <td><t t-foreach="c.tracks" t-as="t" t-key="t.key"><t t-if="t.key === 'periodic'" t-call="yousentech_car_maintain.MrBadge"><t t-set="cls" t-value="t.cls"/><t t-set="label" t-value="t.label"/></t></t></td>
+            <td class="o_yt_mr_nowrap o_yt_mr_muted" t-esc="c.odo"/>
+            <td class="o_yt_mr_nowrap" t-esc="c.last_visit or '—'"/>
+            <td t-esc="c.visits"/><td t-esc="c.orders"/>
+            <td><a t-if="c.open_orders" href="#" t-on-click.prevent="() => this.openOrder(c.open_order_id)" t-esc="c.open_orders"/><t t-else="">0</t></td>
+            <td class="o_yt_mr_actions_col"><button class="o_yt_mr_link" t-on-click="() => this.openVehicle(c.id)">سجل السيارة</button></td>
+           </tr>
+          </tbody>
+         </table>
         </div>
        </section>
 

@@ -25,8 +25,10 @@ $mr-head: linear-gradient(90deg, #f3f8f9 0%, #eaf4f5 100%);
 .o_yt_mr {
     background: $mr-ground;
     color: $mr-ink;
-    min-height: 100%;
-    overflow: auto;
+    // The client action container does not scroll by itself: the report owns its scrolling.
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
     font-size: 13.5px;
 
     a { color: $mr-accent-dark; font-weight: 600; }
@@ -143,8 +145,35 @@ $mr-head: linear-gradient(90deg, #f3f8f9 0%, #eaf4f5 100%);
     .o_yt_mr_table_mini { min-width: 0; th, td { padding: 7px 14px; font-size: 12.5px; } }
     .o_yt_mr_actions_col { white-space: nowrap; text-align: left !important; > * { margin-inline-start: 4px; } }
 
+    // ---------- Toolbar (filters, search, view) ----------
+    .o_yt_mr_toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid $mr-line-soft; }
+    .o_yt_mr_toolbar_side { display: flex; align-items: center; gap: 8px; }
+    .o_yt_mr_chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .o_yt_mr_chip {
+        min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid $mr-line; background: #fff; color: $mr-ink;
+        font-size: 12.5px; font-weight: 700; cursor: pointer;
+        span { margin-inline-start: 4px; padding: 0 6px; border-radius: 999px; background: $mr-line-soft; font-size: 11px; }
+        &:hover { border-color: #b9d6d8; }
+        &.active { background: $mr-accent; border-color: $mr-accent; color: #fff; span { background: rgba(255, 255, 255, 0.22); } }
+    }
+    .o_yt_mr_search {
+        display: flex; align-items: center; gap: 6px; margin: 0; padding: 0 10px; min-height: 34px; border: 1px solid $mr-line; border-radius: 8px; background: #fff; color: $mr-muted;
+        input { border: 0; outline: 0; background: transparent; min-width: 210px; font-size: 12.5px; color: $mr-ink; }
+        &:focus-within { border-color: $mr-accent; box-shadow: 0 0 0 3px rgba(47, 133, 139, 0.12); }
+    }
+    .o_yt_mr_seg {
+        display: inline-flex; border: 1px solid $mr-line; border-radius: 8px; overflow: hidden;
+        button { width: 34px; height: 34px; border: 0; background: #fff; color: $mr-muted; cursor: pointer; & + button { border-inline-start: 1px solid $mr-line; } &.active { background: $mr-primary; color: #fff; } }
+    }
+    .o_yt_mr_vehicle.att-0 { border-top-color: #c4352b; }
+    .o_yt_mr_vehicle.att-1 { border-top-color: #d49a00; }
+    .o_yt_mr_vehicle.att-2 { border-top-color: #2f9e64; }
+    .o_yt_mr_vehicle.att-3 { border-top-color: #c9d3d8; }
+    a.o_yt_mr_badge { text-decoration: none; }
+
     // ---------- Customer page ----------
     .o_yt_mr_layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+    .o_yt_mr_layout_side { position: sticky; top: 0; }
     .o_yt_mr_vehicles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; }
     .o_yt_mr_vehicle { display: flex; flex-direction: column; border: 1px solid $mr-line; border-top: 3px solid $mr-accent; border-radius: 10px; background: #fff; min-width: 0; }
     .o_yt_mr_vehicle_head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid $mr-line-soft; }
@@ -201,6 +230,7 @@ $mr-head: linear-gradient(90deg, #f3f8f9 0%, #eaf4f5 100%);
     // ---------- Responsive ----------
     @media (max-width: 1200px) {
         .o_yt_mr_layout { grid-template-columns: minmax(0, 1fr); }
+        .o_yt_mr_layout_side { position: static; order: -1; }
         .o_yt_mr_grid2_wide { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 900px) {

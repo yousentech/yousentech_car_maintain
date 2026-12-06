@@ -248,6 +248,16 @@ class WorkshopMaintenanceReport(models.AbstractModel):
                                       visits=len(self._visits(v_orders)),
                                       orders=len(v_orders.filtered(lambda o: o.state == 'done')),
                                       last_visit=last_visit)
+            open_orders = v_orders.filtered(lambda o: o.state in ('draft', 'approved', 'in_progress'))
+            statuses = [t['status'] for t in card['tracks'] if not t['is_oil'] or t['status'] != 'na']
+            card.update({
+                'open_orders': len(open_orders),
+                'open_order_id': open_orders.sorted('arrival_at', reverse=True)[:1].id or False,
+                'last_visit_sort': fields.Date.to_string(last_visit) if last_visit else '',
+                # Worst status first: due > soon > ok > na/sold (used for sorting and the attention filter).
+                'attention': 0 if 'due' in statuses else (1 if 'soon' in statuses else (2 if 'ok' in statuses else 3)),
+                'search': ' '.join(filter(None, [card['plate'], vehicle.plate or '', card['title'], vehicle.vin or ''])).lower(),
+            })
             cards.append(card)
             for track in card['tracks']:
                 if track['status'] in ('due', 'soon'):
@@ -255,6 +265,7 @@ class WorkshopMaintenanceReport(models.AbstractModel):
                                    'track_key': track['key'], 'next': track['next'],
                                    'status': track['status'], 'cls': track['cls'], 'label': track['label']})
         alerts.sort(key=lambda a: 0 if a['status'] == 'due' else 1)
+        cards.sort(key=lambda c: (c['attention'], -int((c['last_visit_sort'] or '0000-00-00').replace('-', ''))))
         return {
             'partner': self._partner_header(partner),
             'filters': self._filters_label(params),
