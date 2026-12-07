@@ -171,6 +171,23 @@ $mr-head: linear-gradient(90deg, #f3f8f9 0%, #eaf4f5 100%);
     .o_yt_mr_vehicle.att-3 { border-top-color: #c9d3d8; }
     a.o_yt_mr_badge { text-decoration: none; }
 
+    // ---------- Totals by status ----------
+    .o_yt_mr_totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px; }
+    .o_yt_mr_total {
+        display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid $mr-line; border-top: 3px solid $mr-primary; border-radius: 10px; background: #fff;
+        &.is-done { border-top-color: #2f9e64; }
+        &.is-open { border-top-color: #d49a00; }
+        &.active { box-shadow: 0 0 0 2px rgba(47, 133, 139, 0.25); background: #fbfefe; }
+    }
+    .o_yt_mr_total_head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .o_yt_mr_total_value { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .o_yt_mr_total_rows {
+        margin: 0; border-top: 1px dashed $mr-line-soft; padding-top: 4px;
+        > div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 12.5px; }
+        dt { font-weight: 500; color: $mr-muted; }
+        dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+    }
+
     // ---------- Customer page ----------
     .o_yt_mr_layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
     .o_yt_mr_layout_side { position: sticky; top: 0; }
@@ -237,6 +254,7 @@ $mr-head: linear-gradient(90deg, #f3f8f9 0%, #eaf4f5 100%);
         .o_yt_mr_page { padding: 12px 10px 32px; }
         .o_yt_mr_vehicles, .o_yt_mr_grid2 { grid-template-columns: minmax(0, 1fr); }
         .o_yt_mr_kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .o_yt_mr_totals { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 560px) {
         .o_yt_mr_kpis { grid-template-columns: minmax(0, 1fr); }

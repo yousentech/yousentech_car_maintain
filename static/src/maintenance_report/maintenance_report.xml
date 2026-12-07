@@ -129,6 +129,25 @@
        </div>
       </header>
 
+      <section class="o_yt_mr_panel">
+       <div class="o_yt_mr_panel_head">
+        <span class="o_yt_mr_panel_icon"><i class="fa fa-calculator"/></span>
+        <div class="o_yt_mr_panel_title"><h2>إجماليات أوامر العمل</h2><p>ضمن الفترة المختارة، بدون الأوامر الملغاة</p></div>
+       </div>
+       <div class="o_yt_mr_totals">
+        <div t-foreach="d.totals" t-as="g" t-key="g.key" t-attf-class="o_yt_mr_total is-#{g.key} #{(state.vehicleFilter === g.key) ? 'active' : ''}">
+         <div class="o_yt_mr_total_head"><b t-esc="g.label"/><span class="o_yt_mr_count"><t t-esc="g.count"/> أمر</span></div>
+         <strong class="o_yt_mr_total_value" t-esc="g.total"/>
+         <dl class="o_yt_mr_total_rows">
+          <div><dt>الخدمات</dt><dd t-esc="g.services"/></div>
+          <div><dt>قطع الغيار</dt><dd t-esc="g.parts"/></div>
+          <div><dt>الخصم</dt><dd t-esc="g.discount"/></div>
+          <div><dt>الضريبة</dt><dd t-esc="g.tax"/></div>
+         </dl>
+        </div>
+       </div>
+      </section>
+
       <div class="o_yt_mr_layout">
        <section class="o_yt_mr_panel o_yt_mr_layout_main">
         <div class="o_yt_mr_panel_head">
@@ -163,14 +182,14 @@
            <li t-if="c.open_orders"><span>أمر عمل مفتوح</span><a href="#" class="o_yt_mr_badge b-old" t-on-click.prevent="() => this.openOrder(c.open_order_id)"><i/><t t-esc="c.open_orders"/> غير مكتمل</a></li>
           </ul>
           <div class="o_yt_mr_vehicle_foot">
-           <span class="o_yt_mr_muted"><t t-esc="c.visits"/> زيارة · <t t-esc="c.orders"/> أمر مكتمل</span>
+           <span class="o_yt_mr_muted"><t t-esc="c.visits"/> زيارة · <t t-esc="c.orders"/> أمر مكتمل<br/>مكتمل <b t-esc="c.total_done"/><t t-if="c.open_orders"> · غير مكتمل <b t-esc="c.total_open"/></t></span>
            <button class="o_yt_mr_btn" t-on-click="() => this.openVehicle(c.id)">سجل السيارة <i class="fa fa-angle-left"/></button>
           </div>
          </article>
         </div>
         <div t-if="state.view === 'table' and vlist.length" class="o_yt_mr_table_wrap">
          <table class="o_yt_mr_table">
-          <thead><tr><th>اللوحة</th><th>السيارة</th><th>الصيانة الدورية</th><th>آخر ممشى</th><th>آخر زيارة</th><th>زيارات</th><th>مكتملة</th><th>غير مكتملة</th><th/></tr></thead>
+          <thead><tr><th>اللوحة</th><th>السيارة</th><th>الصيانة الدورية</th><th>آخر ممشى</th><th>آخر زيارة</th><th>زيارات</th><th>مكتملة</th><th>غير مكتملة</th><th class="o_yt_mr_num">إجمالي المكتمل</th><th class="o_yt_mr_num">إجمالي غير المكتمل</th><th class="o_yt_mr_num">الإجمالي</th><th/></tr></thead>
           <tbody>
            <tr t-foreach="vlist" t-as="c" t-key="c.id">
             <td><span class="o_yt_mr_plate o_yt_mr_plate_sm" dir="ltr" t-esc="c.plate"/></td>
@@ -180,6 +199,7 @@
             <td class="o_yt_mr_nowrap" t-esc="c.last_visit or '—'"/>
             <td t-esc="c.visits"/><td t-esc="c.orders"/>
             <td><a t-if="c.open_orders" href="#" t-on-click.prevent="() => this.openOrder(c.open_order_id)" t-esc="c.open_orders"/><t t-else="">0</t></td>
+            <td class="o_yt_mr_num" t-esc="c.total_done"/><td class="o_yt_mr_num" t-esc="c.total_open"/><td class="o_yt_mr_num o_yt_mr_strong" t-esc="c.total_all"/>
             <td class="o_yt_mr_actions_col"><button class="o_yt_mr_link" t-on-click="() => this.openVehicle(c.id)">سجل السيارة</button></td>
            </tr>
           </tbody>

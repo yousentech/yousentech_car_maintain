@@ -192,6 +192,9 @@ class WorkshopMaintenanceReport(models.AbstractModel):
             'tracks': tracks,
         }
 
+    def _money(self, amount):
+        return format_amount(self.env, amount or 0.0, self.env.company.currency_id)
+
     def _visits(self, orders):
         """Visit = same customer + same branch + same local arrival day (approved rule)."""
         return {(o.partner_id.id, o.branch_id.id, self._local_date(o.arrival_at)) for o in orders}
@@ -249,6 +252,12 @@ class WorkshopMaintenanceReport(models.AbstractModel):
                                       orders=len(v_orders.filtered(lambda o: o.state == 'done')),
                                       last_visit=last_visit)
             open_orders = v_orders.filtered(lambda o: o.state in ('draft', 'approved', 'in_progress'))
+            done_orders = v_orders.filtered(lambda o: o.state == 'done')
+            card.update({
+                'total_done': self._money(sum(done_orders.mapped('amount_total'))),
+                'total_open': self._money(sum(open_orders.mapped('amount_total'))),
+                'total_all': self._money(sum(v_orders.mapped('amount_total'))),
+            })
             statuses = [t['status'] for t in card['tracks'] if not t['is_oil'] or t['status'] != 'na']
             card.update({
                 'open_orders': len(open_orders),
@@ -266,10 +275,24 @@ class WorkshopMaintenanceReport(models.AbstractModel):
                                    'status': track['status'], 'cls': track['cls'], 'label': track['label']})
         alerts.sort(key=lambda a: 0 if a['status'] == 'due' else 1)
         cards.sort(key=lambda c: (c['attention'], -int((c['last_visit_sort'] or '0000-00-00').replace('-', ''))))
+        groups = [
+            ('all', _('الكل'), partner_orders),
+            ('done', _('المكتمل'), partner_orders.filtered(lambda o: o.state == 'done')),
+            ('open', _('غير المكتمل'), partner_orders.filtered(lambda o: o.state in ('draft', 'approved', 'in_progress'))),
+        ]
+        totals = [{
+            'key': key, 'label': label, 'count': len(orders),
+            'services': self._money(sum(orders.mapped('service_amount'))),
+            'parts': self._money(sum(orders.mapped('parts_amount'))),
+            'discount': self._money(sum(orders.mapped('discount_amount'))),
+            'tax': self._money(sum(orders.mapped('amount_tax'))),
+            'total': self._money(sum(orders.mapped('amount_total'))),
+        } for key, label, orders in groups]
         return {
             'partner': self._partner_header(partner),
             'filters': self._filters_label(params),
             'today': _date(self._today()),
+            'totals': totals,
             'stats': {
                 'vehicles': len(vehicles),
                 'visits': len(self._visits(partner_orders)),
