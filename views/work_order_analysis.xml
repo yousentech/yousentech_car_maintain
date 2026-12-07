@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+ <!-- Work order analysis (pivot / graph) on the stored amounts. -->
+ <record id="view_reception_order_pivot" model="ir.ui.view">
+  <field name="name">yt.reception.order.pivot</field>
+  <field name="model">yt.reception.order</field>
+  <field name="arch" type="xml">
+   <pivot string="تحليل أوامر العمل" sample="1">
+    <field name="arrival_at" interval="month" type="row"/>
+    <field name="state" type="col"/>
+    <field name="service_amount" type="measure"/>
+    <field name="parts_amount" type="measure"/>
+    <field name="discount_amount" type="measure"/>
+    <field name="amount_total" type="measure"/>
+   </pivot>
+  </field>
+ </record>
+ <record id="view_reception_order_graph" model="ir.ui.view">
+  <field name="name">yt.reception.order.graph</field>
+  <field name="model">yt.reception.order</field>
+  <field name="arch" type="xml">
+   <graph string="تحليل أوامر العمل" type="bar" sample="1">
+    <field name="arrival_at" interval="month"/>
+    <field name="amount_total" type="measure"/>
+   </graph>
+  </field>
+ </record>
+ <record id="action_reception_native_pivot_view" model="ir.actions.act_window.view">
+  <field name="sequence" eval="4"/>
+  <field name="view_mode">pivot</field>
+  <field name="view_id" ref="view_reception_order_pivot"/>
+  <field name="act_window_id" ref="action_reception_native"/>
+ </record>
+ <record id="action_reception_native_graph_view" model="ir.actions.act_window.view">
+  <field name="sequence" eval="5"/>
+  <field name="view_mode">graph</field>
+  <field name="view_id" ref="view_reception_order_graph"/>
+  <field name="act_window_id" ref="action_reception_native"/>
+ </record>
+
+ <record id="action_work_order_analysis" model="ir.actions.act_window">
+  <field name="name">تحليل أوامر العمل</field>
+  <field name="res_model">yt.reception.order</field>
+  <field name="view_mode">pivot,graph,tree,form</field>
+  <field name="search_view_id" ref="view_workshop_order_search"/>
+  <field name="context">{'search_default_completed_workshop_orders': 1}</field>
+  <field name="view_ids" eval="[(5, 0, 0),
+      (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_reception_order_pivot')}),
+      (0, 0, {'view_mode': 'graph', 'view_id': ref('view_reception_order_graph')}),
+      (0, 0, {'view_mode': 'tree', 'view_id': ref('view_reception_order_tree')}),
+      (0, 0, {'view_mode': 'form', 'view_id': ref('view_reception_workshop_form')})]"/>
+ </record>
+ <menuitem id="menu_work_order_analysis" name="تحليل أوامر العمل" parent="menu_yt_reports_root" action="action_work_order_analysis" sequence="5"/>
+</odoo>

@@ -1,6 +1,6 @@
 {
  'name': 'YousenTech Workshop Reception V4',
- 'version': '17.0.4.12.0',
+ 'version': '17.0.4.13.0',
  'category': 'Services/Automotive',
  'license': 'LGPL-3',
  'depends': ['base', 'web', 'mail', 'hr', 'product', 'sale_management', 'sale_stock', 'account', 'yousentech_inventory_default', 'yousentech_inventory_minus_quantity', 'yousentech_invoicing_base_journal', 'yousentech_invoicing_journal', 'yousentech_invoicing_payment_journal', 'yousentech_invoicing_partners'],
@@ -13,6 +13,7 @@
   'views/workshop_sales.xml',
   'views/maintenance.xml',
   'views/maintenance_reports.xml',
+  'views/work_order_analysis.xml',
  ],
  'assets': {
   'web.assets_backend': [

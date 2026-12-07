@@ -141,8 +141,33 @@
  <record id="view_reception_order_tree" model="ir.ui.view">
   <field name="name">yt.reception.order.tree</field><field name="model">yt.reception.order</field>
   <field name="arch" type="xml">
-   <tree string="أوامر العمل" default_order="id desc">
-    <field name="name"/><field name="arrival_at" string="تاريخ ووقت الدخول"/><field name="partner_id" string="العميل" options="{'no_open': True}"/><field name="vehicle_id" string="السيارة" options="{'no_open': True}"/><field name="state"/>
+   <tree string="أوامر العمل" default_order="id desc" create="1" decoration-muted="state == 'cancelled'" decoration-success="state == 'done'" decoration-info="state == 'in_progress'">
+    <field name="currency_id" column_invisible="1"/>
+    <field name="name" string="رقم الأمر"/>
+    <field name="arrival_at" string="تاريخ ووقت الدخول"/>
+    <field name="partner_id" string="العميل" options="{'no_open': True}"/>
+    <field name="partner_mobile" string="الجوال" optional="show"/>
+    <field name="customer_type_snapshot" string="نوع العميل" optional="hide"/>
+    <field name="vehicle_id" string="السيارة" options="{'no_open': True}"/>
+    <field name="vehicle_make_id" optional="hide" options="{'no_open': True}"/>
+    <field name="vehicle_model_id" optional="hide" options="{'no_open': True}"/>
+    <field name="vehicle_year" optional="hide"/>
+    <field name="odometer_in" string="عداد الدخول" optional="hide"/>
+    <field name="branch_id" string="الفرع" optional="hide" groups="base.group_multi_company"/>
+    <field name="advisor_id" string="المستشار" optional="hide"/>
+    <field name="intake_method" string="طريقة الاستلام" optional="hide"/>
+    <field name="warranty" string="ضمان" optional="hide"/>
+    <field name="service_amount" sum="الخدمات" widget="monetary" optional="show"/>
+    <field name="parts_amount" sum="قطع الغيار" widget="monetary" optional="show"/>
+    <field name="amount_before_discount" sum="قبل الخصم" widget="monetary" optional="hide"/>
+    <field name="discount_amount" sum="الخصم" widget="monetary" optional="hide"/>
+    <field name="amount_untaxed" sum="بعد الخصم" widget="monetary" optional="hide"/>
+    <field name="amount_tax" sum="الضريبة" widget="monetary" optional="hide"/>
+    <field name="amount_total" sum="الإجمالي" widget="monetary" optional="show"/>
+    <field name="finance_due" string="المستحق" widget="monetary" optional="hide"/>
+    <field name="sale_order_id" string="أمر البيع" optional="hide" options="{'no_open': True}"/>
+    <field name="done_at" string="تاريخ الاكتمال" optional="hide"/>
+    <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'in_progress'" decoration-warning="state == 'approved'" decoration-muted="state in ('draft', 'cancelled')"/>
    </tree>
   </field>
  </record>
@@ -150,7 +175,7 @@
   <field name="name">yt.reception.order.kanban</field>
   <field name="model">yt.reception.order</field>
   <field name="arch" type="xml">
-   <kanban default_order="id desc" class="yt-wo-kanban" sample="0">
+   <kanban default_order="id desc" class="yt-wo-kanban" sample="0" records_draggable="0" group_create="0" group_delete="0" group_edit="0" quick_create="0">
     <field name="name"/>
     <field name="partner_id" options="{'no_open': True}"/>
     <field name="partner_mobile"/>
@@ -210,15 +235,46 @@
   <field name="model">yt.reception.order</field>
   <field name="arch" type="xml">
    <search string="البحث في أوامر العمل">
-    <field name="name"/>
-    <field name="partner_id" options="{'no_open': True}"/>
-    <field name="vehicle_id" options="{'no_open': True}"/>
+    <field name="name" string="رقم الأمر"/>
+    <field name="partner_id" string="العميل" options="{'no_open': True}"/>
+    <field name="partner_mobile" string="جوال العميل"/>
+    <field name="vehicle_id" string="السيارة" options="{'no_open': True}"/>
+    <field name="vehicle_plate" string="رقم اللوحة"/>
+    <field name="vehicle_make_id" string="الشركة المصنعة"/>
+    <field name="vehicle_model_id" string="الموديل"/>
+    <field name="advisor_id" string="المستشار"/>
+    <field name="branch_id" string="الفرع" groups="base.group_multi_company"/>
+    <field name="sale_order_id" string="أمر البيع"/>
     <filter name="active_workshop_orders" string="الأوامر غير المكتملة" domain="[('state','in',['draft','approved','in_progress'])]"/>
     <separator/>
     <filter name="completed_workshop_orders" string="الأوامر المكتملة" domain="[('state','=','done')]"/>
     <filter name="cancelled_workshop_orders" string="الأوامر الملغاة" domain="[('state','=','cancelled')]"/>
+    <separator/>
+    <filter name="draft_orders" string="مسودة" domain="[('state','=','draft')]"/>
+    <filter name="approved_orders" string="معتمد" domain="[('state','=','approved')]"/>
+    <filter name="in_progress_orders" string="قيد التنفيذ" domain="[('state','=','in_progress')]"/>
+    <separator/>
+    <filter name="warranty_orders" string="ضمان" domain="[('warranty','=',True)]"/>
+    <filter name="pickup_orders" string="استلام من العميل" domain="[('intake_method','=','pickup')]"/>
+    <filter name="no_sale_order" string="بدون فاتورة" domain="[('sale_order_id','=',False), ('state','!=','cancelled')]"/>
+    <separator/>
+    <filter name="filter_arrival_at" string="تاريخ الدخول" date="arrival_at"/>
+    <filter name="filter_done_at" string="تاريخ الاكتمال" date="done_at"/>
     <group expand="0" string="تجميع حسب">
      <filter string="الحالة" name="group_state" context="{'group_by':'state'}"/>
+     <filter string="العميل" name="group_partner" context="{'group_by':'partner_id'}"/>
+     <filter string="نوع العميل" name="group_customer_type" context="{'group_by':'customer_type_snapshot'}"/>
+     <filter string="السيارة" name="group_vehicle" context="{'group_by':'vehicle_id'}"/>
+     <filter string="الشركة المصنعة" name="group_make" context="{'group_by':'vehicle_make_id'}"/>
+     <filter string="الموديل" name="group_model" context="{'group_by':'vehicle_model_id'}"/>
+     <filter string="سنة الصنع" name="group_year" context="{'group_by':'vehicle_year'}"/>
+     <filter string="الفرع" name="group_branch" context="{'group_by':'branch_id'}" groups="base.group_multi_company"/>
+     <filter string="المستشار" name="group_advisor" context="{'group_by':'advisor_id'}"/>
+     <filter string="طريقة الاستلام" name="group_intake" context="{'group_by':'intake_method'}"/>
+     <filter string="ضمان" name="group_warranty" context="{'group_by':'warranty'}"/>
+     <separator/>
+     <filter string="تاريخ الدخول" name="group_arrival" context="{'group_by':'arrival_at:month'}"/>
+     <filter string="تاريخ الاكتمال" name="group_done" context="{'group_by':'done_at:month'}"/>
     </group>
    </search>
   </field>
@@ -226,7 +282,7 @@
  <record id="action_reception_native" model="ir.actions.act_window">
   <field name="name">أوامر العمل</field>
   <field name="res_model">yt.reception.order</field>
-  <field name="view_mode">kanban,tree,form</field>
+  <field name="view_mode">kanban,tree,form,pivot,graph</field>
   <field name="view_id" ref="view_reception_order_kanban"/>
   <field name="search_view_id" ref="view_workshop_order_search"/>
   <field name="context">{'default_state':'draft', 'search_default_active_workshop_orders':1}</field>

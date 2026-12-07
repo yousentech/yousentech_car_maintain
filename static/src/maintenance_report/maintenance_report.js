@@ -37,6 +37,7 @@ export class YtMaintenanceReport extends Component {
         }
         onWillStart(async () => {
             this.canFollow = await this.userService.hasGroup("yousentech_car_maintain.group_workshop_followup");
+            this.refs = await this.orm.call("yt.maintenance.report", "get_ui_refs", []);
             await this.reload();
         });
     }
@@ -145,7 +146,8 @@ export class YtMaintenanceReport extends Component {
             type: "ir.actions.act_window",
             res_model: "yt.reception.order",
             res_id: orderId,
-            views: [[false, "form"]],
+            // The workshop form, not the model's default (reception/inspection) form.
+            views: [[(this.refs && this.refs.order_form_view_id) || false, "form"]],
             target: "current",
         });
     }
