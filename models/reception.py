@@ -28,14 +28,32 @@ class WorkshopVehicle(models.Model):
     plate = fields.Char(required=True, tracking=True)
     plate_spaced = fields.Char(string='اللوحة بتباعد الحروف', compute='_compute_plate_spaced')
 
+    @staticmethod
+    def _yt_space_plate(raw):
+        """Display form of a stored plate: a space between letters (Arabic or Latin) and between
+        the letters and the number; the number itself stays together. KEB9636 -> 'K E B 9636',
+        ابج1234 -> 'ا ب ج 1234'. Storage stays compact (no spaces)."""
+        letter = r'A-Za-z\u0621-\u064A'
+        spaced = re.sub(r'(?<=[%s])(?=[%s])' % (letter, letter), ' ', raw or '')
+        return re.sub(r'(?<=[%s])(?=\d)|(?<=\d)(?=[%s])' % (letter, letter), ' ', spaced)
+
     @api.depends('plate')
     def _compute_plate_spaced(self):
         for vehicle in self:
-            raw = vehicle.plate or ''
-            # Keep digits in their original order; separate adjacent Arabic/Latin letters.
-            vehicle.plate_spaced = re.sub(
-                r'(?<=[A-Za-z\u0621-\u064A])(?=[A-Za-z\u0621-\u064A])',
-                ' ', raw)
+            vehicle.plate_spaced = self._yt_space_plate(vehicle.plate)
+
+    @api.depends('plate')
+    def _compute_display_name(self):
+        # Vehicles show the spaced plate everywhere (forms, lists, kanban, Many2one fields).
+        for vehicle in self:
+            vehicle.display_name = self._yt_space_plate(vehicle.plate) or ''
+
+    @api.model
+    def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
+        # Typing the plate with spaces or dashes ("K E B 96") still finds the compact stored plate.
+        if name and isinstance(name, str):
+            name = re.sub(r'[\s\-]+', '', name).upper()
+        return super()._name_search(name, domain=domain, operator=operator, limit=limit, order=order)
 
     plate_country = fields.Char(default='SA', required=True)
     plate_type = fields.Selection([('private','خصوصي'),('commercial','تجاري'),('other','أخرى')], default='private', required=True)
@@ -56,14 +74,14 @@ class WorkshopVehicle(models.Model):
         if 'plate' in fields_list and not values.get('plate'):
             typed = self.env.context.get('default_plate') or self.env.context.get('default_name')
             if isinstance(typed, str) and typed.strip():
-                values['plate'] = re.sub(r'[\\s\\-]+', '', typed).upper()
+                values['plate'] = re.sub(r'[\s\-]+', '', typed).upper()
         return values
 
     @api.onchange('plate')
     def _onchange_plate_uppercase(self):
         for vehicle in self:
             if vehicle.plate:
-                vehicle.plate = re.sub(r'[\\s\\-]+', '', vehicle.plate).upper()
+                vehicle.plate = re.sub(r'[\s\-]+', '', vehicle.plate).upper()
 
     @api.constrains('plate', 'plate_country', 'plate_type')
     def _check_plate_identity_shared(self):

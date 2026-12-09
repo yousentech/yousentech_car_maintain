@@ -52,7 +52,7 @@
       <h4 style="color:#184a88;">بيانات العميل والسيارة</h4>
       <table class="yt-inspection-info" style="width:100%;border-collapse:collapse;margin-bottom:15px;">
        <tr><td style="padding:12px;border:1px solid #d5dfee;"><strong>العميل:</strong> <span t-esc="o.partner_id.name"/></td><td style="padding:10px;border:1px solid #d5dfee;"><strong>الجوال:</strong> <span t-esc="o.partner_mobile or '-'"/></td></tr>
-       <tr><td style="padding:8px;border:1px solid #d5dfee;"><strong>السيارة:</strong> <span t-esc="o.vehicle_id.plate"/></td><td style="padding:8px;border:1px solid #d5dfee;"><strong>النوع / الموديل:</strong> <span t-esc="o.vehicle_make_id.name or '-'"/> / <span t-esc="o.vehicle_model_id.name or '-'"/></td></tr>
+       <tr><td style="padding:8px;border:1px solid #d5dfee;"><strong>السيارة:</strong> <span dir="ltr" t-esc="o.vehicle_id.plate_spaced"/></td><td style="padding:8px;border:1px solid #d5dfee;"><strong>النوع / الموديل:</strong> <span t-esc="o.vehicle_make_id.name or '-'"/> / <span t-esc="o.vehicle_model_id.name or '-'"/></td></tr>
        <tr><td style="padding:8px;border:1px solid #d5dfee;"><strong>فني الفحص:</strong> <span t-esc="o.inspection_employee_id.name or '-'"/></td><td style="padding:8px;border:1px solid #d5dfee;"><strong>تاريخ الفحص:</strong> <span t-field="o.inspection_at"/></td></tr>
       </table>
       <h4 style="color:#4d54b6;">نتائج فحص المكونات</h4>

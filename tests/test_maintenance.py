@@ -291,3 +291,21 @@ class TestSharedVehicles(MaintenanceCase):
         with self.assertRaises(ValidationError), self.cr.savepoint():
             self.env['yt.reception.vehicle'].create({
                 'partner_id': self.partner.id, 'plate': 'MNT100', 'plate_country': 'SA'})
+
+
+class TestPlateDisplay(MaintenanceCase):
+    def test_plate_spacing_and_storage(self):
+        Vehicle = self.env['yt.reception.vehicle']
+        v1 = Vehicle.create({'partner_id': self.partner.id, 'plate': 'keb-96 36', 'plate_country': 'SA'})
+        self.assertEqual(v1.plate, 'KEB9636')
+        self.assertEqual(v1.plate_spaced, 'K E B 9636')
+        self.assertEqual(v1.display_name, 'K E B 9636')
+        v2 = Vehicle.create({'partner_id': self.partner.id, 'plate': 'ابج1234', 'plate_country': 'SA'})
+        self.assertEqual(v2.plate_spaced, 'ا ب ج 1234')
+        self.assertIn(v1, Vehicle.search([('id', 'in', Vehicle.name_search('K E B 96', limit=10) and
+                                           [r[0] for r in Vehicle.name_search('K E B 96', limit=10)])]))
+
+    def test_lowercase_s_kept_on_typing(self):
+        vehicle = self.env['yt.reception.vehicle'].new({'plate': 'ks 12'})
+        vehicle._onchange_plate_uppercase()
+        self.assertEqual(vehicle.plate, 'KS12')
