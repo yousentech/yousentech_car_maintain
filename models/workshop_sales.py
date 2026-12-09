@@ -1261,7 +1261,7 @@ class WorkshopInvoiceReference(models.Model):
     workshop_order_name = fields.Char(related='workshop_order_ref_id.name', string='رقم أمر العمل', readonly=True)
     workshop_order_partner_id = fields.Many2one(related='workshop_order_ref_id.partner_id', string='العميل', readonly=True)
     workshop_order_vehicle_id = fields.Many2one(related='workshop_order_ref_id.vehicle_id', string='السيارة', readonly=True)
-    workshop_vehicle_plate = fields.Char(related='workshop_order_ref_id.vehicle_id.plate', string='رقم اللوحة', readonly=True)
+    workshop_vehicle_plate = fields.Char(related='workshop_order_ref_id.vehicle_id.plate_spaced', string='رقم اللوحة', readonly=True)
     workshop_vehicle_make_id = fields.Many2one(related='workshop_order_ref_id.vehicle_id.make_id', string='الشركة المصنعة', readonly=True)
     workshop_vehicle_model_id = fields.Many2one(related='workshop_order_ref_id.vehicle_id.model_id', string='الموديل', readonly=True)
     workshop_vehicle_year = fields.Integer(related='workshop_order_ref_id.vehicle_id.year', string='سنة الصنع', readonly=True)

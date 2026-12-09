@@ -377,7 +377,7 @@
   <field name="model">yt.reception.vehicle</field>
   <field name="arch" type="xml">
    <tree string="سيارات العملاء" create="false">
-    <field name="partner_id"/><field name="plate"/><field name="make_id"/><field name="model_id"/><field name="year"/><field name="color"/><field name="company_id" groups="base.group_multi_company"/>
+    <field name="partner_id"/><field name="plate" column_invisible="1"/><field name="plate_spaced" string="رقم اللوحة"/><field name="make_id"/><field name="model_id"/><field name="year"/><field name="color"/><field name="company_id" groups="base.group_multi_company"/>
    </tree>
   </field>
  </record>
